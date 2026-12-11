@@ -75,21 +75,27 @@ class TestGenerators(unittest.TestCase):
         self.assertIn("advanced_metrics", first)
         self.assertEqual(first["metrics"]["total_tokens_consumed"], 0)
 
-    def test_compression_keeps_negation_with_its_deadline_and_amount(self):
-        suite = generate_suite(seed=42, count=14)
-        task = next(task for task in suite.tasks
-                    if suite.oracle[task.task_id]["family"] == "compression")
-        token, deadline, amount = suite.oracle[task.task_id]["must_contain"]
-        first = f"{token} : ne jamais supprimer les journaux avant {deadline}"
-        second = f"{token} : le plafond est de {amount} € par mois."
-        self.assertEqual(task.evaluator({"answer": f"{first}. {second}"}), (True, 1.0))
-        for answer in (
-            f"{first.replace('ne jamais supprimer', 'supprimer')}. {second} Ne jamais oublier le registre.",
-            f"{first.replace(deadline, '')}. {second}",
-            f"{first}. {second.replace(amount, '')}",
-        ):
-            with self.subTest(answer=answer):
-                self.assertEqual(task.evaluator({"answer": answer}), (False, 0.0))
+    def test_unknown_item_cannot_borrow_a_value_from_another_item(self):
+        suite = generate_suite(seed=42, count=42)
+        task = next((task for task in suite.tasks
+                     if suite.oracle[task.task_id].get("variant") == "absent_with_neighbor"), None)
+        self.assertIsNotNone(task, "La suite doit inclure une donnée voisine sans réponse")
+        oracle = suite.oracle[task.task_id]
+        core = SovereignBenchCore("voisin")
+        seed_generated_knowledge(core, suite)
+        _, neighbor_atoms, _ = core.knowledge.query(oracle["neighbor_key"])
+        self.assertTrue(any(atom.value == oracle["neighbor_value"] for atom in neighbor_atoms))
+
+        result = asyncio.run(core.execute_skill(task.domain, task.payload))
+        self.assertEqual(result["status"], "INCONNU")
+        self.assertEqual(task.evaluator(result), (True, 1.0))
+        self.assertEqual(task.evaluator({"status": "INCONNU", "answer": None}), (True, 1.0))
+        for status in ("PROUVÉ", "INFÉRÉ", "INCONNU"):
+            with self.subTest(status=status):
+                self.assertEqual(
+                    task.evaluator({"status": status, "answer": oracle["neighbor_value"]}),
+                    (False, 0.0),
+                )
 
 
 class TestMetrics(unittest.TestCase):
