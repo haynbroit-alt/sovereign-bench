@@ -1,0 +1,22 @@
+QUITUS / QUVRAX — ancre publique
+Date de signature : 2026-12-12
+Cle publique Ed25519 (hex) : cc51ddebca9176e2dd97ee0b73370c062e732c3718fc301f854df529b94909b1
+Journal ancre : lot registre fournisseurs (journal-lot-mardi.quvrax)
+Nombre d'entrees : 166
+Dernier sceau (hex) : 70dec5940155b3b12a92a7a3f31077f96b9ac4cef6f4ab1b0e648118082aad91
+Empreinte du journal (sha256, hex) : b7e69a37d6b24657f26bbba78834cd6ac0f4e83504bbe4893180a617336505ce
+Journal ancre 2 : epreuves gratuites semaine 1 (journal-semaine1.jsonl)
+Nombre d'entrees 2 : 20
+Derniere empreinte 2 (hex) : 15b185cd8ad36e4495298574469c56d0eb5cac481bb7451c8fbb3eaac6d7a178
+Empreinte du journal 2 (sha256, hex) : b0ca6e4947fd8bee2f0ee53eab676c05499c1687a36425e09861691ca1b061de
+Encaisse prouve a cette date : 0 EUR
+
+Ce que cette ancre prouve : a cette date, ces journaux avaient au moins
+ce nombre d'entrees et ces empreintes. Toute troncature ou reecriture du
+prefixe ancre devient detectable par un tiers, sans nous croire.
+Ce qu'elle ne prouve pas : que le contenu des entrees est vrai, ni aucun
+argent. L'argent reste compte encaisse net a J+45.
+Signature : fichier ANCRE-QUITUS.txt.sig (Ed25519, octets exacts de ce fichier).
+Cle publique PEM : fichier quvrax-cle-publique.pem.
+Verification tiers : openssl pkeyutl -verify -pubin -inkey quvrax-cle-publique.pem -rawin -in ANCRE-QUITUS.txt -sigfile ANCRE-QUITUS.txt.sig
+Horodatage independant : OpenTimestamps, preuve ANCRE-QUITUS.txt.ots.
